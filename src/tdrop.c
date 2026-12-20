@@ -478,80 +478,31 @@ void Tdrop_PlaceOnTeeter(void)
     hmn_data->facing_direction = ledge_dir;
 
     // check starting position
-    int start_pos = 0; // = TdropOptions_Main[OPT_POS].val; TODO:
+    int start_pos = TdropOptions_Main[OPT_POS].val;
 
-SWITCH_START_POS:
+    // TODO: set up start positions
     switch (start_pos)
     {
-    case 0: // place on teeter TODO: set up start positions
+    case OPTPOS_TEETER: 
     {
-        // TODO: set up teeter stuff
+        // ...
         break;
     }
-    // case OPTPOS_LEDGE:
-    // {
-    //     // place player on this ledge
-    //     event_data->tip.refresh_num = -1; // setting this to -1 because the per frame code will add 1 and make it 0
-    //     FtCliffCatch *ft_state = (void *)&hmn_data->state_var;
-    //     ft_state->ledge_index = line_index; // store line index
-    //     Fighter_EnterCliffWait(hmn);
-    //     ft_state->timer = 0; // spoof as on ledge for a frame already
-    //     Fighter_SetAirborne(hmn_data);
-    //     Fighter_EnableCollUpdate(hmn_data);
-    //     Coll_CheckLedge(&hmn_data->coll_data);
-    //     Fighter_MoveToCliff(hmn);
-    //     Fighter_UpdatePosition(hmn);
-    //     ftCommonData *ftcommon = *stc_ftcommon;
-
-    //     // This needs to be +1 for some reason, otherwise we get an off-by-one in galint calculations
-    //     Fighter_ApplyIntang(hmn, ftcommon->cliff_invuln_time+1);
-    //     break;
-    // }
-    // case OPTPOS_FALLING:
-    // {
-    //     // place player falling above the ledge
-    //     hmn_data->phys.pos.X = ledge_pos.X + -5 * ledge_dir; // slight nudge to prevent accidentally landing on stage
-    //     hmn_data->phys.pos.Y = ledge_pos.Y + 20;
-    //     Fighter_UpdatePosition(hmn);
-    //     Fighter_EnterFall(hmn);
-    //     break;
-    // }
-    // case OPTPOS_STAGE:
-    // {
-    //     // place player on stage next to ledge
-    //     Vec3 coll_pos, line_unk;
-    //     int line_index, line_kind;
-    //     float x = ledge_pos.X + 12 * ledge_dir;
-    //     float from_y = ledge_pos.Y + 5;
-    //     float to_y = from_y - 10;
-    //     int is_ground = GrColl_RaycastGround(&coll_pos, &line_index, &line_kind, &line_unk, -1, -1, -1, 0, x, from_y, x, to_y, 0);
-    //     if (is_ground == 1)
-    //     {
-    //         hmn_data->phys.pos = coll_pos;
-    //         Fighter_UpdatePosition(hmn);
-    //         Fighter_EnterWait(hmn);
-    //     }
-    //     break;
-    // }
-    // case OPTPOS_RESPAWNPLAT:
-    // {
-    //     // place player in a random position in respawn wait
-    //     float xpos_min = 40;
-    //     float xpos_max = 50;
-    //     float ypos_min = -30;
-    //     float ypos_max = 30;
-    //     hmn_data->phys.pos.X = ((ledge_dir * -1) * (xpos_min + HSD_Randi(xpos_max - xpos_min) + HSD_Randf())) + (ledge_pos.X);
-    //     hmn_data->phys.pos.Y = ((ledge_dir * -1) * (ypos_min + HSD_Randi(ypos_max - ypos_min) + HSD_Randf())) + (ledge_pos.Y);
-
-    //     // enter rebirth
-    //     Fighter_EnterRebirthWait(hmn);
-    //     hmn_data->cb.Phys = RebirthWait_Phys;
-    //     hmn_data->cb.IASA = RebirthWait_IASA;
-
-    //     Fighter_UpdateRebirthPlatformPos(hmn);
-
-    //     break;
-    // }
+    case OPTPOS_STAGE:
+    {
+        // ...
+        break;
+    }
+    case OPTPOS_DASH:
+    {
+        // ...
+        break;
+    }
+    case OPTPOS_DASH_RANDOM:
+    {
+        // ...
+        break;
+    }
     }
 
     // avoid double reset in case user manually resets
