@@ -1,6 +1,73 @@
 #include "tdrop.h"
 
+// TODO: better/more consistent colors
+static GXColor action_colors[] = {
+    {40, 40, 40, 180},
+    {120, 120, 120, 180},   // turn
+    {128, 255, 128, 180},   // dash
+    {52, 202, 228, 180},    // shield
+    {128, 255, 128, 180},   // slip
+    {80, 160, 80, 180},     // fastfall
+    {255, 128, 128, 180},   // ledge
+};
 
+static char *names[] = {
+    "Turn",
+    "Dash",
+    "Shield",
+    "Slip",
+    "Fastfall",
+    "Ledge",
+};
+
+enum menu_options
+{
+    OPT_POS,
+    OPT_RESET,
+    OPT_HUD,
+    OPT_TIPS,
+    OPT_CAM,
+    //OPT_INV,
+    OPT_SPEED,
+    OPT_OVERLAYS,
+    OPT_RESETDELAY,
+    OPT_ABOUT,
+    OPT_EXIT,
+};
+    
+enum reset_mode
+{
+    OPTRESET_NONE,
+    OPTRESET_SAME_SIDE,
+    OPTRESET_SWAP,
+    OPTRESET_SWAP_ON_SUCCESS,
+    OPTRESET_RANDOM,
+};
+
+enum reset_pos
+{
+    OPTPOS_TEETER,
+    OPTPOS_STAGE,
+    OPTPOS_DASH,
+    OPTPOS_DASH_RANDOM,  // Must be last
+};
+
+static char *panel_labels[4] = {"Shield Timing", "Ledge Grab", "Fastfall", "Success Rate"};
+static char shield_text[24] = "-";
+static char ledge_grab_text[24] = "-";
+static char fastfall_text[24] = "-";
+static char success_rate_text[24] = "-";
+static char *panel_info[4] = {shield_text, ledge_grab_text, fastfall_text, success_rate_text};
+
+// Main Menu
+static const char *TdropOptions_CamMode[] = {"Normal", "Zoom", "Fixed", "Advanced"};
+static const char *TdropOptions_Start[] = {"Teeter", "Stage", "Dash", "Dash (Random)"};
+static float TdropOptions_GameSpeeds[] = {1.f, 5.f/6.f, 2.f/3.f, 1.f/2.f, 1.f/4.f};
+static const char *TdropOptions_GameSpeedText[] = {"1", "5/6", "2/3", "1/2", "1/4"};
+static const char *TdropOptions_Reset[] = {"None", "Same Side", "Swap", "Swap on Success", "Random"};
+static const char *TdropOptions_ResetDelay[] = {"Slow", "Normal", "Fast", "Instant"};
+static int TdropOptions_ResetDelaySuccess[] = { 120, 60, 30, 1 };
+static int TdropOptions_ResetDelayFailure[] = { 60, 20, 1, 1 };
 
 // Init Function
 void Event_Init(GOBJ *gobj)
