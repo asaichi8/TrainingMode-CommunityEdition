@@ -114,6 +114,38 @@ EventDesc Ledgedash = {
     .matchData = &Ledgedash_MatchData,
 };
 
+// Tdrop Training
+static EventMatchData Tdrop_MatchData = {
+    .timer = MATCH_TIMER_HIDE,
+    .matchType = MATCH_MATCHTYPE_TIME,
+    .hideGo = true,
+    .hideReady = true,
+    .isCreateHUD = false,
+    .timerRunOnPause = false,
+    .isCheckForZRetry = false,
+    .isShowScore = false,
+
+    .isRunStockLogic = false,
+    .isDisableHit = false,
+    .useKOCounter = false,
+    .timerSeconds = 0,
+};
+EventDesc Tdrop = {
+    .eventName = "T-Drop Training\n",
+    .eventDescription = "Practice T-Drops on Fountain of Dreams!\nUse D-Pad to change ledge.\n",
+    .eventFile = "tdrop",
+    .jumpTableIndex = -1,
+    .CSSType = SLCHRKIND_EVENT,
+    .allowed_characters = { .hmn = -1, .cpu = -1 },
+    .cpuKind = -1,
+    .stage = GRKINDEXT_IZUMI,
+    .disable_hazards = true,
+    .force_sopo = false,
+    .scoreType = SCORETYPE_KO,
+    .callbackPriority = 15,
+    .matchData = &Tdrop_MatchData,
+};
+
 // Wavedash Training
 static EventMatchData Wavedash_MatchData = {
     .timer = MATCH_TIMER_HIDE,
@@ -718,6 +750,7 @@ static EventDesc *General_Events[] = {
     &Lab,
     &LCancel,
     &Ledgedash,
+    &Tdrop,
     &Wavedash,
     &TechChase,
     &Combo,
