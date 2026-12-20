@@ -69,6 +69,114 @@ static const char *TdropOptions_ResetDelay[] = {"Slow", "Normal", "Fast", "Insta
 static int TdropOptions_ResetDelaySuccess[] = { 120, 60, 30, 1 };
 static int TdropOptions_ResetDelayFailure[] = { 60, 20, 1, 1 };
 
+static EventOption TdropOptions_Main[] = {
+    {
+        .kind = OPTKIND_STRING,
+        .value_num = sizeof(TdropOptions_Start) / 4,
+        .name = "Starting Position",
+        .desc = {"Choose where the fighter is placed ",
+                 "after resetting positions."},
+        .values = TdropOptions_Start,
+        //.OnChange = Tdrop_ToggleStartPosition,
+    },
+    {
+        .kind = OPTKIND_STRING,
+        .value_num = sizeof(TdropOptions_Reset) / 4,
+        .val = OPTRESET_SAME_SIDE,
+        .name = "Reset",
+        .desc = {"Change where the fighter gets placed",
+                 "after a T-drop attempt."},
+        .values = TdropOptions_Reset,
+    },
+    {
+        .kind = OPTKIND_TOGGLE,
+        .name = "HUD",
+        .desc = {"Toggle visibility of the HUD."},
+        .val = 1,
+        //.OnChange = Tdrop_ChangeShowHUD,
+    },
+    {
+        .kind = OPTKIND_TOGGLE,
+        .name = "Tips",
+        .desc = {"Toggle the onscreen display of tips."},
+        .val = 1,
+        //.OnChange = Tips_Toggle,
+    },
+    {
+        .kind = OPTKIND_STRING,
+        .value_num = sizeof(TdropOptions_CamMode) / 4,
+        .name = "Camera Mode",
+        .desc = {"Adjust the camera's behavior.",
+                 "In advanced mode, use C-Stick while holding",
+                 "A/B/Y to pan, rotate and zoom, respectively."},
+        .values = TdropOptions_CamMode,
+        //.OnChange = Tdrop_ChangeCamMode,
+    },
+    {
+        .kind = OPTKIND_STRING,
+        .value_num = sizeof(TdropOptions_GameSpeedText) /
+                     sizeof(*TdropOptions_GameSpeedText),
+        .name = "Game Speed",
+        .desc = {"Change how fast the game engine runs."},
+        .values = TdropOptions_GameSpeedText,
+    },
+    {
+        .kind = OPTKIND_TOGGLE,
+        .name = "Color Overlays",
+        .desc = {"Show which state you are in with a color overlay."},
+    },
+    {
+        .kind = OPTKIND_STRING,
+        .value_num =
+            sizeof(TdropOptions_ResetDelay) / sizeof(*TdropOptions_ResetDelay),
+        .val = 1,
+        .name = "Reset Delay",
+        .desc = {"Change how quickly you can start a new T-drop."},
+        .values = TdropOptions_ResetDelay,
+    },
+    {
+        .kind = OPTKIND_INFO,
+        .name = "HELP",
+        .desc = 
+            {"A T-drop is the act of performing a shield pivot on the very edge of Fountain of Dreams ",
+             "only. This is most commonly performed by entering the teeter state, dashing in the ",
+             "opposite direction of the ledge, and shielding after two frames. While difficult, it ",
+             "can be an effective and flashy tool to quickly grab the ledge on this stage."},
+    },
+    {
+        .kind = OPTKIND_FUNC,
+        .name = "Exit",
+        .desc = {"Return to the Event Selection Screen."},
+        .OnSelect = Event_Exit,
+    },
+};
+
+// static EventOption Tdrop_FrameAdvance = {
+//     .kind = OPTKIND_TOGGLE,
+//     .name = "Frame Advance",
+//     .desc = {"Enable frame advance. Press to advance one",
+//              "frame. Hold to advance at normal speed."},
+// };
+
+// static Shortcut Tdrop_Shortcuts[] = {
+//     {
+//         .button_mask = HSD_BUTTON_A,
+//         .option = &Tdrop_FrameAdvance,
+//     }
+// };
+
+// static ShortcutList Tdrop_ShortcutList = {
+//     .count = countof(Tdrop_Shortcuts),
+//     .list = Tdrop_Shortcuts,
+// };
+
+static EventMenu TdropMenu_Main = {
+    .name = "T-Drop Training",
+    .option_num = sizeof(TdropOptions_Main) / sizeof(EventOption),
+    .options = TdropOptions_Main,
+    //.shortcuts = &Tdrop_ShortcutList,
+};
+
 // Init Function
 void Event_Init(GOBJ *gobj)
 {
