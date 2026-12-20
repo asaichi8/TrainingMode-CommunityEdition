@@ -90,6 +90,7 @@ mex_build "cssFunction" "build/labCSS.dat" "src/lab_css.c" "dats/labCSS.dat" &
 mex_build "evFunction" "build/lab.dat" "src/lab.c src/rec_data.c" "dats/lab.dat" &
 mex_build "evFunction" "build/lcancel.dat" "src/lcancel.c" &
 mex_build "evFunction" "build/ledgedash.dat" "src/ledgedash.c" &
+mex_build "evFunction" "build/tdrop.dat" "src/tdrop.c" &
 mex_build "evFunction" "build/wavedash.dat" "src/wavedash.c" "dats/wavedash.dat" &
 mex_build "evFunction" "build/powershield.dat" "src/powershield.c" &
 mex_build "evFunction" "build/dthrowknee.dat" "src/dthrowknee.c" &
@@ -127,6 +128,7 @@ ${gc_fst} fs TM-CE.iso \
     insert TM/labCSS.dat build/labCSS.dat \
     insert TM/lcancel.dat build/lcancel.dat \
     insert TM/ledgedash.dat build/ledgedash.dat \
+    insert TM/tdrop.dat build/tdrop.dat \
     insert TM/wavedash.dat build/wavedash.dat \
     insert TM/powershield.dat build/powershield.dat \
     insert TM/dthrowknee.dat build/dthrowknee.dat \
