@@ -237,6 +237,8 @@
 80082B1C:Fighter_EnterLanding
 800957F4:Fighter_EnterLightThrow
 8009A184:Fighter_EnterMiscPassState
+8009A410:Fighter_EnterOttotto
+8009A6B8:Fighter_EnterOttottoWait
 80167320:Fighter_CheckToRespawn
 8016719C:Fighter_Respawn
 800D4FF4:Fighter_EnterRebirth
