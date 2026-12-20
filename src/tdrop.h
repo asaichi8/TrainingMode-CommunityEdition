@@ -3,7 +3,7 @@
 
 typedef struct TdropData TdropData;
 
-struct TdropData;
+struct TdropData
 {
     EventDesc *event_desc;
     int side;

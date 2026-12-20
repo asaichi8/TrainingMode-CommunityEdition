@@ -24,7 +24,7 @@ void Event_Init(GOBJ *gobj)
     // event_data->hitlog_gobj = Ledgedash_HitLogInit();
 
     // Init Fighter
-    Ledgedash_FtInit(event_data);
+    Tdrop_FtInit(event_data);
 
     Tdrop_PlaceOnTeeter();
 }
