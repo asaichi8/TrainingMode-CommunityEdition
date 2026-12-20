@@ -112,11 +112,373 @@ void Tdrop_FtInit(TdropData *event_data)
     event_data->side = -1; // start on left side
 }
 
+// TODO: investigate nicer way of doing this (GetLedgePositions(...) in sweetspot.c/recovery.c?)
+int Ledge_Find(int search_dir, float xpos_start, float *ledge_dir)
+{
+    // get line and vert pointers
+    CollLine *collline = *stc_collline;
+
+    // get initial closest
+    float xpos_closest;
+    if (search_dir == -1) // search left
+        xpos_closest = -5000;
+    else if (search_dir == 1) // search right
+        xpos_closest = 5000;
+    else // search both
+        xpos_closest = 5000;
+
+    // look for the closest ledge
+    int index_closest = -1;
+    CollGroup *this_group = *stc_firstcollgroup;
+    while (this_group != 0) // loop through ground links
+    {
+
+        // 2 passes, one for ground and one for dynamic lines
+        int line_index, line_num;
+        for (int i = 0; i < 2; i++)
+        {
+            // first pass, use floors
+            if (i == 0)
+            {
+                line_index = this_group->desc->floor_start;          // first ground link
+                line_num = line_index + this_group->desc->floor_num; // ground link num
+            }
+            // second pass, use dynamics
+            else if (i == 1)
+            {
+                line_index = this_group->desc->dyn_start;          // first ground link
+                line_num = line_index + this_group->desc->dyn_num; // ground link num
+            }
+
+            // loop through lines
+            while (line_index < line_num)
+            {
+                // get all data for this line
+                CollLine *this_line = &collline[line_index]; // ??? i actually dont know why i cant access this directly
+                CollLineDesc *this_linedesc = this_line->desc;
+
+                // check if this link is a ledge
+                if (this_linedesc->is_ledge)
+                {
+
+                    // check both sides of this ledge
+                    Vec3 ledge_pos;
+                    for (int j = 0; j < 2; j++)
+                    {
+                        // first pass, check left
+                        if (j == 0)
+                        {
+                            GrColl_GetGroundLineEndLeft(line_index, &ledge_pos);
+                        }
+                        else if (j == 1)
+                        {
+                            GrColl_GetGroundLineEndRight(line_index, &ledge_pos);
+                        }
+
+                        // is within the camera range
+                        if ((ledge_pos.X > Stage_GetCameraLeft()) && (ledge_pos.X < Stage_GetCameraRight()) && (ledge_pos.Y > Stage_GetCameraBottom()) && (ledge_pos.Y < Stage_GetCameraTop()))
+                        {
+
+                            // check for any obstructions
+                            float dir_mult;
+                            if (j == 0) // left ledge
+                                dir_mult = -1;
+                            else if (j == 1) // right ledge
+                                dir_mult = 1;
+                            int ray_index;
+                            int ray_kind;
+                            Vec3 ray_angle;
+                            Vec3 ray_pos;
+                            float from_x = ledge_pos.X + (2 * dir_mult);
+                            float to_x = from_x;
+                            float from_y = ledge_pos.Y + 5;
+                            float to_y = from_y - 10;
+                            int is_ground = GrColl_RaycastGround(&ray_pos, &ray_index, &ray_kind, &ray_angle, -1, -1, -1, 0, from_x, from_y, to_x, to_y, 0);
+                            if (is_ground == 0)
+                            {
+                                int is_closer = 0;
+
+                                if (search_dir == -1) // check if to the left
+                                {
+                                    if ((ledge_pos.X > xpos_closest) && (ledge_pos.X < xpos_start))
+                                        is_closer = 1;
+                                }
+                                else if (search_dir == 1) // check if to the right
+                                {
+                                    if ((ledge_pos.X < xpos_closest) && (ledge_pos.X > xpos_start))
+                                        is_closer = 1;
+                                }
+                                else // check if any direction
+                                {
+                                    float dist_old = fabs(xpos_start - xpos_closest);
+                                    float dist_new = fabs(xpos_start - ledge_pos.X);
+                                    if (dist_new < dist_old)
+                                        is_closer = 1;
+                                }
+
+                                // determine direction
+                                if (is_closer)
+                                {
+
+                                    // now determine if this line is a ledge in this direction
+                                    if (j == 0) // left ledge
+                                    {
+                                        CollLine *prev_line = &collline[this_linedesc->line_prev];          // ??? i actually dont know why i cant access this directly
+                                        if ((this_linedesc->line_prev == -1) || (prev_line->is_rwall == 1)) // if prev line is a right wall / if prev line doesnt exist
+                                        {
+
+                                            // save info on this line
+                                            xpos_closest = ledge_pos.X; // save left vert's X position
+                                            index_closest = line_index;
+                                            *ledge_dir = 1;
+                                        }
+                                    }
+                                    else if (j == 1) // right ledge
+                                    {
+                                        CollLine *next_line = &collline[this_linedesc->line_next];          // ??? i actually dont know why i cant access this directly
+                                        if ((this_linedesc->line_prev == -1) || (next_line->is_lwall == 1)) // if prev line is a right wall / if prev line doesnt exist
+                                        {
+
+                                            // save info on this line
+                                            xpos_closest = ledge_pos.X; // save left vert's X position
+                                            index_closest = line_index;
+                                            *ledge_dir = -1;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                line_index++;
+            }
+        }
+
+        // get next
+        this_group = this_group->next;
+    }
+
+    return index_closest;
+}
 void Tdrop_PlaceOnTeeter(void)
 {
     TdropData *event_data = event_vars->event_gobj->userdata;
     GOBJ *hmn = Fighter_GetGObj(0);
     FighterData *hmn_data = hmn->userdata;
 
-    // ...
+    float ledge_dir;
+    int line_index = Ledge_Find(event_data->side, 0.f, &ledge_dir);
+
+    if (Stage_GetExternalID() != GRKINDEXT_IZUMI) {
+        event_vars->Tip_Display(500 * 60, "Error:\nThis event only works on \nFountain of Dreams.");
+        return;
+    }
+
+    Tdrop_InitVariables(event_data);
+    // event_data->tip.refresh_displayed = 0;
+    // event_data->tip.is_input_release = 0;
+    // event_data->tip.refresh_num = 0;
+
+    // get ledge position
+    Vec3 ledge_pos;
+    if (ledge_dir > 0)
+        GrColl_GetGroundLineEndLeft(line_index, &ledge_pos);
+    else
+        GrColl_GetGroundLineEndRight(line_index, &ledge_pos);
+
+    // remove velocity
+    hmn_data->phys.self_vel.X = 0;
+    hmn_data->phys.self_vel.Y = 0;
+
+    // restore tether
+    hmn_data->flags.used_tether = 0;
+
+
+    // Sleep first
+    Fighter_EnterSleep(hmn, 0);
+    Fighter_EnterRebirth(hmn);
+
+    // face the ledge
+    hmn_data->facing_direction = ledge_dir;
+
+    // check starting position
+    int start_pos = 0; // = TdropOptions_Main[OPT_POS].val; TODO:
+
+SWITCH_START_POS:
+    switch (start_pos)
+    {
+    case 0: // place on teeter TODO: set up start positions
+    {
+        // TODO: set up teeter stuff
+        break;
+    }
+    // case OPTPOS_LEDGE:
+    // {
+    //     // place player on this ledge
+    //     event_data->tip.refresh_num = -1; // setting this to -1 because the per frame code will add 1 and make it 0
+    //     FtCliffCatch *ft_state = (void *)&hmn_data->state_var;
+    //     ft_state->ledge_index = line_index; // store line index
+    //     Fighter_EnterCliffWait(hmn);
+    //     ft_state->timer = 0; // spoof as on ledge for a frame already
+    //     Fighter_SetAirborne(hmn_data);
+    //     Fighter_EnableCollUpdate(hmn_data);
+    //     Coll_CheckLedge(&hmn_data->coll_data);
+    //     Fighter_MoveToCliff(hmn);
+    //     Fighter_UpdatePosition(hmn);
+    //     ftCommonData *ftcommon = *stc_ftcommon;
+
+    //     // This needs to be +1 for some reason, otherwise we get an off-by-one in galint calculations
+    //     Fighter_ApplyIntang(hmn, ftcommon->cliff_invuln_time+1);
+    //     break;
+    // }
+    // case OPTPOS_FALLING:
+    // {
+    //     // place player falling above the ledge
+    //     hmn_data->phys.pos.X = ledge_pos.X + -5 * ledge_dir; // slight nudge to prevent accidentally landing on stage
+    //     hmn_data->phys.pos.Y = ledge_pos.Y + 20;
+    //     Fighter_UpdatePosition(hmn);
+    //     Fighter_EnterFall(hmn);
+    //     break;
+    // }
+    // case OPTPOS_STAGE:
+    // {
+    //     // place player on stage next to ledge
+    //     Vec3 coll_pos, line_unk;
+    //     int line_index, line_kind;
+    //     float x = ledge_pos.X + 12 * ledge_dir;
+    //     float from_y = ledge_pos.Y + 5;
+    //     float to_y = from_y - 10;
+    //     int is_ground = GrColl_RaycastGround(&coll_pos, &line_index, &line_kind, &line_unk, -1, -1, -1, 0, x, from_y, x, to_y, 0);
+    //     if (is_ground == 1)
+    //     {
+    //         hmn_data->phys.pos = coll_pos;
+    //         Fighter_UpdatePosition(hmn);
+    //         Fighter_EnterWait(hmn);
+    //     }
+    //     break;
+    // }
+    // case OPTPOS_RESPAWNPLAT:
+    // {
+    //     // place player in a random position in respawn wait
+    //     float xpos_min = 40;
+    //     float xpos_max = 50;
+    //     float ypos_min = -30;
+    //     float ypos_max = 30;
+    //     hmn_data->phys.pos.X = ((ledge_dir * -1) * (xpos_min + HSD_Randi(xpos_max - xpos_min) + HSD_Randf())) + (ledge_pos.X);
+    //     hmn_data->phys.pos.Y = ((ledge_dir * -1) * (ypos_min + HSD_Randi(ypos_max - ypos_min) + HSD_Randf())) + (ledge_pos.Y);
+
+    //     // enter rebirth
+    //     Fighter_EnterRebirthWait(hmn);
+    //     hmn_data->cb.Phys = RebirthWait_Phys;
+    //     hmn_data->cb.IASA = RebirthWait_IASA;
+
+    //     Fighter_UpdateRebirthPlatformPos(hmn);
+
+    //     break;
+    // }
+    }
+
+    // avoid double reset in case user manually resets
+    event_data->reset_timer = 0;
+
+    // update camera box
+    CmSubject *cam = event_data->cam;
+    cam->cam_pos.X = ledge_pos.X + (ledge_dir * 20);
+    cam->cam_pos.Y = ledge_pos.Y + 15;
+
+    Fighter_UpdateCamera(hmn);
+    
+    // TODO: might be a similar bug after testing
+    // Prevent double reset caused by normal getup -> ledge jump combo with an instant reset delay.
+    //hmn_data->input.timer_lstick_tilt_y = 10;
+
+    // -- this stuff is probably not needed?
+    // // remove all particles
+    // for (int i = 0; i < PTCL_LINKMAX; i++)
+    // {
+    //     Particle **ptcls = &stc_ptcl[i];
+    //     Particle *ptcl = *ptcls;
+    //     while (ptcl != 0)
+    //     {
+
+    //         Particle *ptcl_next = ptcl->next;
+
+    //         // begin destroying this particle
+
+    //         // subtract some value, 8039c9f0
+    //         if (ptcl->gen != 0)
+    //         {
+    //             ptcl->gen->particle_num--;
+    //         }
+    //         // remove from generator? 8039ca14
+    //         if (ptcl->gen != 0)
+    //             psRemoveParticleAppSRT(ptcl);
+
+    //         // delete parent jobj, 8039ca48
+    //         psDeletePntJObjwithParticle(ptcl);
+
+    //         // update most recent ptcl pointer
+    //         *ptcls = ptcl->next;
+
+    //         // free alloc, 8039ca54
+    //         HSD_ObjFree((void *)0x804d0f60, ptcl);
+
+    //         // decrement ptcl total
+    //         u16 ptclnum = *stc_ptclnum;
+    //         ptclnum--;
+    //         *stc_ptclnum = ptclnum;
+
+    //         // get next
+    //         ptcl = ptcl_next;
+    //     }
+    // }
+
+    // // remove all camera shake gobjs (p_link 18, entity_class 3)
+    // GOBJ *gobj = (*stc_gobj_lookup)[MATCHPLINK_MATCHCAM];
+    // while (gobj != 0)
+    // {
+
+    //     GOBJ *gobj_next = gobj->next;
+
+    //     // if entity class 3 (quake)
+    //     if (gobj->entity_class == 3)
+    //     {
+    //         GObj_Destroy(gobj);
+    //     }
+
+    //     gobj = gobj_next;
+    // }
+}
+void Tdrop_InitVariables(TdropData *event_data)
+{
+    event_data->action_state.timer = 0;
+    // event_data->action_state.is_ledgegrab = 0;
+    // event_data->action_state.is_release = 0;
+    // event_data->action_state.is_airdodge = 0;
+    // event_data->action_state.is_finished = 0;
+
+    // init action log
+    for (u32 i = 0; i < countof(event_data->action_state.action_log); i++)
+    {
+        event_data->action_state.action_log[i] = 0;
+    }
+}
+void Fighter_UpdateCamera(GOBJ *fighter)
+{
+    FighterData *fighter_data = fighter->userdata;
+
+    // Update camerabox pos
+    Fighter_UpdateCameraBox(fighter);
+
+    // Update tween
+    fighter_data->camera_subject->boundleft_curr = fighter_data->camera_subject->boundleft_proj;
+    fighter_data->camera_subject->boundright_curr = fighter_data->camera_subject->boundright_proj;
+
+    // update camera position
+    Match_CorrectCamera();
+
+    // reset onscreen bool
+    //Fighter_UpdateOnscreenBool(fighter);
+    fighter_data->flags.is_offscreen = 0;
 }
