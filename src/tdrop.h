@@ -46,3 +46,4 @@ void Tdrop_InitVariables(TdropData *event_data);
 
 int Ledge_Find(int search_dir, float xpos_start, float *ledge_dir);
 void Fighter_UpdateCamera(GOBJ *fighter);
+void Fighter_UpdatePosition(GOBJ *fighter);

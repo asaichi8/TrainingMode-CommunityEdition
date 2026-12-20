@@ -590,6 +590,35 @@ void Tdrop_InitVariables(TdropData *event_data)
         event_data->action_state.action_log[i] = 0;
     }
 }
+
+void Fighter_UpdatePosition(GOBJ *fighter)
+{
+
+    FighterData *fighter_data = fighter->userdata;
+
+    // Update Position (Copy Physics XYZ into all ECB XYZ)
+    fighter_data->coll_data.topN_Curr.X = fighter_data->phys.pos.X;
+    fighter_data->coll_data.topN_Curr.Y = fighter_data->phys.pos.Y;
+    fighter_data->coll_data.topN_Prev.X = fighter_data->phys.pos.X;
+    fighter_data->coll_data.topN_Prev.Y = fighter_data->phys.pos.Y;
+    fighter_data->coll_data.topN_CurrCorrect.X = fighter_data->phys.pos.X;
+    fighter_data->coll_data.topN_CurrCorrect.Y = fighter_data->phys.pos.Y;
+    fighter_data->coll_data.topN_Proj.X = fighter_data->phys.pos.X;
+    fighter_data->coll_data.topN_Proj.Y = fighter_data->phys.pos.Y;
+
+    // Update Collision Frame ID
+    fighter_data->coll_data.coll_test = *stc_colltest;
+
+    // Adjust JObj position (code copied from 8006c324)
+    JOBJ *fighter_jobj = fighter->hsd_object;
+    fighter_jobj->trans.X = fighter_data->phys.pos.X;
+    fighter_jobj->trans.Y = fighter_data->phys.pos.Y;
+    fighter_jobj->trans.Z = fighter_data->phys.pos.Z;
+    JOBJ_SetMtxDirtySub(fighter_jobj);
+
+    // Update Static Player Block Coords
+    Fighter_SetPosition(fighter_data->ply, fighter_data->flags.ms, &fighter_data->phys.pos);
+}
 void Fighter_UpdateCamera(GOBJ *fighter)
 {
     FighterData *fighter_data = fighter->userdata;
