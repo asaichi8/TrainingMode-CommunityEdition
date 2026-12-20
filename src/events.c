@@ -136,6 +136,8 @@ EventDesc Tdrop = {
     .eventFile = "tdrop",
     .jumpTableIndex = -1,
     .CSSType = SLCHRKIND_EVENT,
+    // TODO: link, bowser, zelda, peach, icies, jigglypuff can't perform a traditional t-drop, so maybe disallow?
+    //       but bowser, link, jigglypuff can perform a dash attack tdrop (because it technically has nothing to do with the teeter state)
     .allowed_characters = { .hmn = -1, .cpu = -1 },
     .cpuKind = -1,
     .stage = GRKINDEXT_IZUMI,
