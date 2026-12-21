@@ -49,7 +49,8 @@ enum reset_pos
     OPTPOS_TEETER,
     OPTPOS_STAGE,
     OPTPOS_DASH,
-    OPTPOS_DASH_RANDOM,  // Must be last
+    OPTPOS_DASH_RANDOM,
+    OPTPOS_RANDOM,  // Must be last
 };
 
 static char *panel_labels[4] = {"Shield Timing", "Ledge Grab", "Fastfall", "Success Rate"};
@@ -481,10 +482,17 @@ void Tdrop_PlaceOnTeeter(void)
     int start_pos = TdropOptions_Main[OPT_POS].val;
 
     // TODO: set up start positions
+SWITCH_START_POS:
     switch (start_pos)
     {
+    case OPTPOS_RANDOM:
+    {
+        start_pos = HSD_Randi(OPTPOS_RANDOM);
+        goto SWITCH_START_POS;
+    }
     case OPTPOS_TEETER: 
     {
+        // place player at teeter position
         if (event_data->side < 0)
             hmn_data->coll_data.ground_index = TDROP_FOD_LEFT_LEDGE;
         else
@@ -506,17 +514,17 @@ void Tdrop_PlaceOnTeeter(void)
     }
     case OPTPOS_STAGE:
     {
-        // ...
+        // place player on stage next to ledge
         break;
     }
     case OPTPOS_DASH:
     {
-        // ...
+        // place player in a suitable position away from the ledge so they can dash into a t drop
         break;
     }
     case OPTPOS_DASH_RANDOM:
     {
-        // ...
+        // place player in a random suitable position away from the ledge so they can dash into a t drop
         break;
     }
     }
