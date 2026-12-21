@@ -470,6 +470,9 @@ void Tdrop_PlaceOnTeeter(void)
     // restore tether
     hmn_data->flags.used_tether = 0;
 
+    // reset ecb lock
+    //hmn_data->coll_data.flags &= ~0x10; // clear ecb lock bit "for fighters 0x10 is ecb lock enabled"
+    //hmn_data->ecb_bot_lock_frames = 0;
 
     // Sleep first
     Fighter_EnterSleep(hmn, 0);
@@ -477,11 +480,15 @@ void Tdrop_PlaceOnTeeter(void)
 
     // face the towards ledge
     hmn_data->facing_direction = -ledge_dir;
+    if (event_data->side < 0)
+        hmn_data->coll_data.ground_index = TDROP_FOD_LEFT_LEDGE;
+    else
+        hmn_data->coll_data.ground_index = TDROP_FOD_RIGHT_LEDGE;
 
     // check starting position
     int start_pos = TdropOptions_Main[OPT_POS].val;
 
-    // TODO: set up start positions
+    // TODO: do this cleaner
 SWITCH_START_POS:
     switch (start_pos)
     {
@@ -493,38 +500,67 @@ SWITCH_START_POS:
     case OPTPOS_TEETER: 
     {
         // place player at teeter position
-        if (event_data->side < 0)
-            hmn_data->coll_data.ground_index = TDROP_FOD_LEFT_LEDGE;
-        else
-            hmn_data->coll_data.ground_index = TDROP_FOD_RIGHT_LEDGE;
-
         hmn_data->phys.pos.X = ledge_pos.X;
         hmn_data->phys.pos.Y = ledge_pos.Y;
         hmn_data->phys.pos.Z = 0.f;
 
         Fighter_UpdatePosition(hmn);
-        // for some reason, player is teleported at ledge for 2 frames before warping to teeter position if you dont use
-        // this function - potential side effects in the future?
-        //EnvironmentCollision_WaitLanding(hmn);
         Fighter_SetGrounded(hmn_data);
         Fighter_EnterOttotto(hmn);
         Fighter_UpdatePosition(hmn);
 
         break;
     }
+    // TODO: bug: player gets placed on the fod platforms when they're low enough
     case OPTPOS_STAGE:
     {
         // place player on stage next to ledge
+        hmn_data->phys.pos.X = ledge_pos.X - -ledge_dir * 12.f;
+        hmn_data->phys.pos.Y = ledge_pos.Y;
+        hmn_data->phys.pos.Z = 0.f;
+
+        Fighter_UpdatePosition(hmn);
+        Fighter_SetGrounded(hmn_data);
+        Fighter_EnterWait(hmn);
+        Fighter_UpdatePosition(hmn);
+
+        EnvironmentCollision_WaitLanding(hmn);
+        Fighter_UpdatePosition(hmn);
+
         break;
     }
     case OPTPOS_DASH:
     {
         // place player in a suitable position away from the ledge so they can dash into a t drop
+        hmn_data->phys.pos.X = ledge_pos.X - -ledge_dir * 40.f;
+        hmn_data->phys.pos.Y = ledge_pos.Y;
+        hmn_data->phys.pos.Z = 0.f;
+
+        Fighter_UpdatePosition(hmn);
+        Fighter_SetGrounded(hmn_data);
+        Fighter_EnterWait(hmn);
+        Fighter_UpdatePosition(hmn);
+
+        EnvironmentCollision_WaitLanding(hmn);
+        Fighter_UpdatePosition(hmn);
+
         break;
     }
-    case OPTPOS_DASH_RANDOM:
+    case OPTPOS_DASH_RANDOM: // TODO: per character distance
     {
         // place player in a random suitable position away from the ledge so they can dash into a t drop
+        hmn_data->phys.pos.X = ledge_pos.X - -ledge_dir * (40.f + HSD_Randf() * 20.f);
+        hmn_data->phys.pos.Y = ledge_pos.Y;
+        hmn_data->phys.pos.Z = 0.f;
+
+        Fighter_UpdatePosition(hmn);
+        Fighter_SetGrounded(hmn_data);
+        Fighter_EnterWait(hmn);
+        Fighter_UpdatePosition(hmn);
+
+        EnvironmentCollision_WaitLanding(hmn);
+        Fighter_UpdatePosition(hmn);
+
         break;
     }
     }
