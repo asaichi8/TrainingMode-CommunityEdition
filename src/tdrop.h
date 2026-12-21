@@ -1,6 +1,9 @@
 #include "../MexTK/mex.h"
 #include "events.h"
 
+#define TDROP_FOD_LEFT_LEDGE 0x03
+#define TDROP_FOD_RIGHT_LEDGE 0x07
+
 typedef struct TdropData TdropData;
 
 struct TdropData
@@ -47,3 +50,4 @@ void Tdrop_InitVariables(TdropData *event_data);
 int Ledge_Find(int search_dir, float xpos_start, float *ledge_dir);
 void Fighter_UpdateCamera(GOBJ *fighter);
 void Fighter_UpdatePosition(GOBJ *fighter);
+void Fighter_EnterOttotto(GOBJ *fighter);
