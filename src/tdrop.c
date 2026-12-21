@@ -653,3 +653,6 @@ void Fighter_UpdateCamera(GOBJ *fighter)
     //Fighter_UpdateOnscreenBool(fighter);
     fighter_data->flags.is_offscreen = 0;
 }
+
+// Initial Menu
+EventMenu *Event_Menu = &TdropMenu_Main;
