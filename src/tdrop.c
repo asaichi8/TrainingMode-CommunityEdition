@@ -474,8 +474,8 @@ void Tdrop_PlaceOnTeeter(void)
     Fighter_EnterSleep(hmn, 0);
     Fighter_EnterRebirth(hmn);
 
-    // face the ledge
-    hmn_data->facing_direction = ledge_dir;
+    // face the towards ledge
+    hmn_data->facing_direction = -ledge_dir;
 
     // check starting position
     int start_pos = TdropOptions_Main[OPT_POS].val;
