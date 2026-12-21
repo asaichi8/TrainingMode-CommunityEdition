@@ -222,7 +222,7 @@ void Event_Think(GOBJ *event)
         Tdrop_PlaceOnTeeter();
     }
 
-    // Ledgedash_ResetThink(event_data, hmn);
+    Tdrop_ResetThink(event_data, hmn);
     // Ledgedash_HUDThink(event_data, hmn_data);
     // Ledgedash_HitLogThink(event_data, hmn);
 
@@ -286,6 +286,43 @@ void Tdrop_FtInit(TdropData *event_data)
     event_data->was_successful = false;
     event_data->reset_timer = 0;
     event_data->side = -1; // start on left side
+}
+
+void Tdrop_ResetThink(TdropData *event_data, GOBJ *hmn)
+{
+    FighterData *hmn_data = hmn->userdata;
+
+    int reset_mode = TdropOptions_Main[OPT_RESET].val;
+
+    if (reset_mode == OPTRESET_NONE)
+        return;
+
+    if (event_data->reset_timer > 0) {
+        event_data->reset_timer--;
+        
+        if (event_data->reset_timer > 0)
+            return;
+
+        int swap = false;
+        switch (reset_mode) {
+            case OPTRESET_SAME_SIDE:
+                break;
+            case OPTRESET_SWAP:
+                swap = true;
+                break;
+            case OPTRESET_SWAP_ON_SUCCESS:
+                swap = event_data->was_successful;
+                break;
+            case OPTRESET_RANDOM:
+                swap = HSD_Randi(2);
+                break;
+        }
+
+        if (swap)
+            event_data->side = -event_data->side;
+
+        Tdrop_PlaceOnTeeter();
+    }
 }
 
 // TODO: investigate nicer way of doing this (GetLedgePositions(...) in sweetspot.c/recovery.c?)
