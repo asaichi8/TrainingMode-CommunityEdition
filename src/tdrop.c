@@ -485,7 +485,6 @@ void Tdrop_PlaceOnTeeter(void)
     {
     case OPTPOS_TEETER: 
     {
-        // TODO: bug - for some reason, player is teleported at ledge for 2 frames before warping to teeter position
         if (event_data->side < 0)
             hmn_data->coll_data.ground_index = TDROP_FOD_LEFT_LEDGE;
         else
@@ -496,7 +495,9 @@ void Tdrop_PlaceOnTeeter(void)
         hmn_data->phys.pos.Z = 0.f;
 
         Fighter_UpdatePosition(hmn);
-        EnvironmentCollision_WaitLanding(hmn);
+        // for some reason, player is teleported at ledge for 2 frames before warping to teeter position if you dont use
+        // this function - potential side effects in the future?
+        //EnvironmentCollision_WaitLanding(hmn);
         Fighter_SetGrounded(hmn_data);
         Fighter_EnterOttotto(hmn);
         Fighter_UpdatePosition(hmn);
