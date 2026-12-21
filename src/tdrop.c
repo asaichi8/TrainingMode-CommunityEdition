@@ -138,10 +138,10 @@ static EventOption TdropOptions_Main[] = {
         .kind = OPTKIND_INFO,
         .name = "HELP",
         .desc = 
-            {"A T-drop is the act of performing a shield pivot on the very edge of Fountain of Dreams ",
-             "only. This is most commonly performed by entering the teeter state, dashing in the ",
-             "opposite direction of the ledge, and shielding after two frames. While difficult, it ",
-             "can be an effective and flashy tool to quickly grab the ledge on this stage."},
+            {"A T-drop is the act of performing a shield pivot on the edge of ",
+             "Fountain of Dreams. This is performed by entering the teeter state, ",
+             "dashing in the opposite direction, and shielding after two frames. ",
+             "While difficult, it can be a flashy tool to quickly grab the ledge."},
     },
     {
         .kind = OPTKIND_FUNC,
